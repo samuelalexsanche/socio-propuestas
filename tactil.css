@@ -1,0 +1,95 @@
+/* Táctil · todo se siente. Abre en Vender, con los productos en cuadrícula. Las cosas tienen grosor: los botones
+   se hunden al tocarlos, las tarjetas tienen orilla, lo que agregas vuela al total y lo que termina, rebota. */
+:root { --pad: 14px; --radio: 24px; --dur: .34s; --orilla: #D3D9D4; --verde-fondo: #075C3F; --menta-fondo: #B9DEC9;
+  --s1: 0 1px 2px rgba(27,31,29,.05), 0 12px 26px -16px rgba(27,31,29,.28); }
+@media (prefers-color-scheme: dark) { :root { --orilla: #0A0D0C; --verde-fondo: #1F7F5C; --menta-fondo: #0F2A1F; --s1: 0 1px 2px rgba(0,0,0,.3), 0 12px 26px -16px rgba(0,0,0,.8); } }
+
+.pant { gap: 12px; }
+.cab h1 { font-size: 30px; }
+.cab.chica { padding-bottom: 2px; } .cab.chica h1 { font-size: 22px; letter-spacing: -.5px; }
+.redondo { background: var(--sup); box-shadow: 0 3px 0 var(--orilla); transition: transform .12s, box-shadow .12s; }
+.redondo:active { transform: translateY(3px); box-shadow: 0 0 0 var(--orilla); }
+.redondo.lleno { background: var(--verde); box-shadow: 0 3px 0 var(--verde-fondo); } .redondo.lleno:active { box-shadow: 0 0 0 var(--verde-fondo); }
+
+/* tarjetas con cuerpo */
+.bloque { background: var(--sup); border-radius: var(--radio); padding: 16px 16px 10px; box-shadow: var(--s1); }
+.bloque.plano { padding-bottom: 16px; } .bloque.durazno { background: var(--durazno); }
+.bloque.heroe-dia { background: linear-gradient(155deg, var(--verde2), var(--verde)); color: var(--sobre-verde); padding-bottom: 14px; box-shadow: 0 5px 0 var(--verde-fondo), 0 22px 30px -18px color-mix(in srgb, var(--verde) 90%, transparent); }
+.heroe-dia .rot, .heroe-dia .sub { color: inherit; opacity: .82; }
+.heroe-dia .grande { font-size: 50px; }
+.heroe-dia .barritas i { background: color-mix(in srgb, var(--sobre-verde) 30%, transparent); } .heroe-dia .barritas i.pico { background: var(--sobre-verde); }
+.heroe-dia .mini { background: color-mix(in srgb, var(--sobre-verde) 16%, transparent); color: inherit; box-shadow: none; }
+.lista > * + * { border-top: 1px solid var(--linea); }
+button.fila:active { transform: scale(.975); opacity: .6; }
+.desliza { border-radius: 12px; } .desliza .fila { --fila: var(--sup); border-radius: 0; } .bloque.durazno + .bloque .desliza .fila { --fila: var(--sup); }
+.mini { transition: transform .3s var(--rebote); } button.mini:active { transform: scale(.94); }
+.atajos { gap: 9px; }
+.atajo { flex-direction: column; gap: 4px; min-height: 70px; border-radius: 20px; background: var(--sup); font-size: 13.5px; box-shadow: 0 4px 0 var(--orilla); transition: transform .12s, box-shadow .12s; }
+.atajo svg { width: 22px; height: 22px; color: var(--verde); }
+.atajo:active { transform: translateY(4px); box-shadow: 0 0 0 var(--orilla); }
+.palomita { width: 32px; height: 32px; border-width: 2.5px; border-color: var(--orilla); }
+.palomita[aria-pressed="true"] { transform: scale(1.12); box-shadow: 0 0 0 5px color-mix(in srgb, var(--verde) 16%, transparent); }
+
+/* botones que se hunden */
+.btn { transition: transform .12s, box-shadow .12s, opacity .2s; }
+.btn.primario { box-shadow: 0 5px 0 var(--verde-fondo), 0 16px 22px -14px color-mix(in srgb, var(--verde) 90%, transparent); }
+.btn.suave { box-shadow: 0 5px 0 var(--menta-fondo); } .btn.plano { background: var(--sup); box-shadow: 0 5px 0 var(--orilla); }
+.btn:active { transform: translateY(5px); box-shadow: 0 0 0 transparent; }
+.btn.ancho { margin-bottom: 5px; }
+.chip { background: var(--sup); box-shadow: 0 3px 0 var(--orilla); transition: transform .12s, box-shadow .12s, background .2s, color .2s; margin-bottom: 3px; }
+.chip:active { transform: translateY(3px); box-shadow: 0 0 0 var(--orilla); }
+.chip[aria-pressed="true"], .chip[aria-current="true"] { background: var(--tinta); color: var(--fondo); box-shadow: 0 3px 0 #000; animation: salto .34s var(--rebote); }
+@keyframes salto { from { transform: translateY(3px) scale(.94); } }
+.paso { background: var(--relleno); } .paso button:active { transform: scale(.8); }
+.busca { background: var(--sup); border-radius: 18px; min-height: 50px; box-shadow: inset 0 2px 0 var(--orilla); }
+.busca:focus-within { box-shadow: inset 0 2px 0 var(--orilla), 0 0 0 2.5px var(--verde); }
+
+/* vender: fichas que se oprimen */
+.rejilla .art { background: var(--sup); border-radius: 20px; box-shadow: 0 4px 0 var(--orilla); transition: transform .3s var(--rebote), box-shadow .14s; margin-bottom: 4px; }
+.rejilla .art:active { transform: translateY(4px) scale(.97); box-shadow: 0 0 0 var(--orilla); }
+.rejilla .art.lleva { box-shadow: 0 0 0 2.5px var(--verde), 0 4px 0 2.5px var(--verde-fondo); }
+.rejilla .art.lleva:active { box-shadow: 0 0 0 2.5px var(--verde); }
+.rejilla .art .foto { border-radius: 13px; }
+.rejilla .art .precio { font-size: 15px; }
+.arts.renglones, .pant[data-vista="catalogo"] .bloque { padding-top: 6px; }
+.cajon { background: var(--sup); border-top: 0; border-radius: 26px 26px 0 0; box-shadow: 0 -14px 30px -20px rgba(27,31,29,.45); padding-top: 2px; transition: transform .5s var(--rebote); }
+.cajon .desliza .fila, .cajon .fila { --fila: transparent; }
+.cuenta .tot { font-size: 28px; letter-spacing: -.8px; }
+.resumen { padding-bottom: 5px; }
+.vuela { width: 22px; height: 22px; box-shadow: 0 3px 0 var(--verde-fondo); }
+
+.dia { background: var(--sup); box-shadow: 0 3px 0 var(--orilla); transition: transform .12s, box-shadow .12s, background .2s, color .2s; }
+.dia:active { transform: translateY(3px); box-shadow: 0 0 0 var(--orilla); }
+.dia[aria-pressed="true"] { box-shadow: 0 3px 0 #000; animation: salto .34s var(--rebote); }
+.col[aria-pressed="true"] i { transform: scaleX(1.12) scaleY(1.03); }
+
+/* barra: la pestaña activa lleva un cojín que rebota; vender es el botón grande del centro */
+#barra { background: var(--sup); border-top: 0; box-shadow: 0 -1px 0 var(--linea); padding-top: 7px; }
+.lente { top: 7px; transition: transform .55s var(--rebote); }
+.lente i { width: 58px; height: 52px; margin: 0 auto; border-radius: 18px; background: var(--menta); transition: opacity .2s, transform .3s var(--rebote); }
+.lente[data-i="2"] i { opacity: 0; transform: scale(.4); }
+#barra button[aria-current="page"] { color: var(--menta-t); }
+#barra .esVender { justify-content: flex-end; gap: 4px; color: var(--tenue); }
+#barra .esVender svg { box-sizing: content-box; width: 26px; height: 26px; padding: 15px; margin-top: -34px; border-radius: 999px; background: var(--verde); color: var(--sobre-verde); box-shadow: 0 5px 0 var(--verde-fondo), 0 14px 20px -10px color-mix(in srgb, var(--verde) 90%, transparent); transition: transform .12s, box-shadow .12s; }
+#barra .esVender:active { transform: none; } #barra .esVender:active svg { transform: translateY(5px); box-shadow: 0 0 0 var(--verde-fondo); }
+#barra .esVender[aria-current="page"] { color: var(--verde); }
+
+/* hojas que llegan rebotando */
+#hoja { background: var(--fondo); border-radius: 32px 32px 0 0; transition: transform .6s var(--rebote); }
+.cajon .asa, #hoja .asa { width: 44px; height: 6px; }
+.teclas { gap: 9px; }
+.teclas button { background: var(--sup); box-shadow: 0 4px 0 var(--orilla); border-radius: 18px; margin-bottom: 4px; transition: transform .1s, box-shadow .1s; }
+.teclas button:active { transform: translateY(4px); box-shadow: 0 0 0 var(--orilla); background: var(--sup); }
+.monto .val { font-size: 62px; }
+.campo input, .escribe input { background: var(--sup); box-shadow: inset 0 2px 0 var(--orilla); }
+.hcont.lista .fila { padding-left: 4px; padding-right: 4px; }
+.sello { width: 76px; height: 76px; box-shadow: 0 6px 0 var(--verde-fondo), 0 0 0 10px color-mix(in srgb, var(--verde) 14%, transparent); }
+.papel { box-shadow: var(--s1); }
+.msg.m { background: var(--sup); box-shadow: 0 2px 0 var(--orilla); } .msg.u { box-shadow: 0 2px 0 var(--verde-fondo); }
+#aviso { box-shadow: 0 4px 0 #000, 0 16px 26px -14px rgba(0,0,0,.5); transition: transform .6s var(--rebote); }
+
+/* pasar de una pantalla a otra: un empujón con resorte */
+.fantasma[class*="sale-"] { animation-duration: .2s; }
+.pant[class*="entra-"] { animation-duration: .5s; animation-timing-function: var(--resorte); }
+@keyframes saleIzq { to { opacity: 0; transform: translateX(-40px); } } @keyframes entraDer { from { opacity: 0; transform: translateX(46px); } }
+@keyframes saleDer { to { opacity: 0; transform: translateX(40px); } } @keyframes entraIzq { from { opacity: 0; transform: translateX(-46px); } }

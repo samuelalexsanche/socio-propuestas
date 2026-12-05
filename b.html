@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Socio · Propuesta B · La de hoy, afinada</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+/* B · La de hoy, afinada: misma estructura que la app actual; se corrige lo que estorba. */
+.flotante { position: absolute; right: 16px; bottom: calc(82px + env(safe-area-inset-bottom, 0px)); z-index: 5; box-shadow: 0 14px 28px -12px rgba(11,122,84,.75); }
+.barras { display: flex; align-items: flex-end; gap: 5px; height: 54px; margin-top: 12px; }
+.barras i { flex: 1; border-radius: 4px 4px 1px 1px; background: var(--menta); }
+.barras i.pico { background: var(--green); }
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.dos > button { text-align: left; border-radius: 18px; padding: 12px 14px; transition: transform .16s var(--ease); }
+.dos > button:active { transform: scale(.97); }
+.modo { display: flex; background: var(--chip); border-radius: 14px; padding: 3px; }
+.modo button { flex: 1; min-height: 40px; border-radius: 11px; font-weight: 600; font-size: 14.5px; color: var(--muted); }
+.modo button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: var(--s-tile); }
+.fbusca { display: flex; gap: 8px; }
+.fbusca .campo { flex: 1; min-width: 0; }
+.fbusca button { width: 50px; border-radius: 16px; background: var(--card); box-shadow: var(--s-tile); color: var(--green); display: grid; place-items: center; flex-shrink: 0; }
+.rejilla { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ficha { position: relative; text-align: left; background: var(--card); border-radius: 16px; padding: 8px 9px 9px; box-shadow: var(--s-tile); border: 2px solid transparent; transition: transform .14s var(--ease), border-color .14s; }
+.ficha:active { transform: scale(.96); }
+.ficha.lleva { border-color: var(--green); }
+.ficha.agotado { opacity: .5; }
+.ficha .img { height: 46px; border-radius: 10px; display: grid; place-items: center; font-weight: 700; font-size: 18px; margin-bottom: 6px; }
+.ficha b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 13.5px; font-weight: 600; line-height: 1.2; min-height: 32px; }
+.ficha .pr { font-weight: 700; font-size: 14.5px; margin-top: 3px; }
+.ficha .cuenta { position: absolute; right: -4px; top: -6px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 999px; background: var(--green); color: var(--green-ink); font-size: 13px; font-weight: 700; display: grid; place-items: center; }
+.ficha .quita { position: absolute; right: 4px; bottom: 4px; width: 32px; height: 32px; border-radius: 999px; background: var(--chip); font-size: 18px; font-weight: 700; display: grid; place-items: center; }
+.cobro { flex-shrink: 0; border-top: 1px solid var(--line); padding: 8px 14px calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--bg); }
+.cobro .linea { display: flex; align-items: center; justify-content: space-between; min-height: 40px; }
+.cobro .detalle { max-height: 46vh; overflow-y: auto; }
+.cobro .detalle > * + * { margin-top: 10px; }
+</style>
+</head>
+<body>
+<a class="volver" href="index.html">← Propuestas</a>
+<div class="cel">
+  <div class="aviso" role="status" aria-live="polite"></div>
+  <main class="vista" id="vista"></main>
+  <div id="pie"></div>
+  <nav class="barra" id="barra" aria-label="Secciones"></nav>
+  <div class="velo"></div>
+  <section class="hoja" role="dialog" aria-modal="true" aria-label="Nueva venta" style="height:92%"></section>
+</div>
+<script src="motor.js"></script>
+<script>
+E.tab = 'hoy'; E.detalle = false;
+const NAV = [['hoy', 'Hoy', 'casa'], ['catalogo', 'Catálogo', 'etiqueta'], ['clientes', 'Clientes', 'personas'], ['numeros', 'Números', 'barras'], ['mas', 'Más', 'puntos']];
+window.otraVenta = () => { E.hoja = 'venta'; E.detalle = false; };
+
+function vistaHoy() {
+  const alto = [10, 96, 18, 40, 12, 30, 22, 8, 14, 26, 12, 6];
+  return `<p class="chico">Sábado, 5 de diciembre</p><h1 class="t1">Hoy</h1>
+    <div class="tarjeta"><div class="fila"><div class="cuerpo"><p class="chico" style="font-weight:600">Vendido hoy</p><p class="num" style="margin-top:4px">${pesos(E.vendido)}</p><p class="chico" style="margin-top:4px">${E.ventas} ventas, ${pesos(E.vendido / E.ventas)} en promedio</p></div>
+      <button class="btn plano" style="min-height:44px;padding:8px 16px" data-ir="numeros">Ver ventas</button></div>
+      <div class="barras" role="img" aria-label="Ventas por hora: la mejor fue a las 10 a. m.">${alto.map((h) => `<i class="${h > 90 ? 'pico' : ''}" style="height:${h}%"></i>`).join('')}</div>
+      <div class="dos"><button style="background:var(--durazno);color:var(--durazno-ink)" data-ir="clientes"><p style="font-weight:600;font-size:13.5px">Te deben</p><b style="font-size:21px">$3,600</b></button>
+      <button style="background:var(--menta);color:var(--menta-ink)" data-ir="numeros"><p style="font-weight:600;font-size:13.5px">Ganancia, 30 días</p><b style="font-size:21px">$32,330</b></button></div></div>
+    <div class="tarjeta"><h2 class="t2">Para hoy</h2><div class="lista sep" style="margin-top:4px">${PENDIENTES.map((x) => `<button class="fila" data-aviso="${esc(x.a)}"><span class="ico ${x.t}">${ico(x.i, 20)}</span><span class="cuerpo"><b>${esc(x.a)}</b><span class="chico">${esc(x.b)}</span></span>${ico('flecha', 18)}</button>`).join('')}</div></div>
+    <div class="chips"><button class="chip" data-aviso="Aquí anotas un gasto sin entrar a Más">${ico('gasto', 16)} Gasto</button><button class="chip" data-aviso="Aquí anotas un abono de un cliente">Abono</button><button class="chip" data-aviso="Aquí agendas una cita">${ico('cita', 16)} Cita</button></div>
+    <div style="height:70px"></div>`;
+}
+const vistaNumeros = () => `<h1 class="t1">Números</h1><div class="tarjeta"><p class="chico" style="font-weight:600">Ganancia, 30 días</p><p class="num" style="margin-top:4px">$32,330</p><p class="chico" style="margin-top:4px">Vendiste $86,400 y te costó $54,070</p></div>
+  <div class="tarjeta lista sep" style="padding:4px 14px">${[['Tu estrella: Vestido de lino', '42 vendidos en 30 días', '$10,920'], ['Tu día fuerte es el sábado', 'Vendes $5,034 en promedio', ''], ['Lo que no se mueve: Perfume floral', '48 días sin venderse', '']].map((x) => `<div class="fila"><span class="cuerpo"><b>${x[0]}</b><span class="chico">${x[1]}</span></span><span class="der">${x[2]}</span></div>`).join('')}</div>`;
+
+function hojaVenta() {
+  const n = piezas();
+  const fichas = filtrados().map((p) => { const q = E.carro[p.id] || 0, sin = p.q === 0; return `<div class="ficha${q ? ' lleva' : ''}${sin ? ' agotado' : ''}" ${sin ? '' : `role="button" tabindex="0" data-suma="${p.id}"`} aria-label="${esc(p.n)}, ${pesos(p.p)}${q ? ', llevas ' + q : ''}">
+      <div class="img ico ${p.tono}" style="width:auto">${esc(p.n[0])}</div><b>${esc(p.n)}</b><div class="pr">${pesos(p.p)}</div><span class="chico" style="font-size:12px">${p.q === null ? 'Servicio' : sin ? 'Agotado' : 'Quedan ' + p.q}</span>
+      ${q ? `<span class="cuenta">${q}</span><button class="quita" data-menos="${p.id}" aria-label="Quitar uno de ${esc(p.n)}">−</button>` : ''}</div>`; }).join('');
+  return `<div class="asa"></div><div class="cab"><button class="enlace" data-cerrar>Cancelar</button><h2 class="t2">Nueva venta</h2><span style="width:74px"></span></div>
+    <div class="cont" style="flex:1">
+      <div class="fbusca"><input class="campo" type="search" placeholder="Buscar producto…" aria-label="Buscar producto" value="${esc(E.busca)}" data-busca>
+        <button aria-label="Dictar la venta" data-aviso="Aquí dictas la venta">${ico('micro')}</button><button aria-label="Pegar un pedido de WhatsApp" data-aviso="Aquí pegas el pedido de WhatsApp">${ico('nota')}</button></div>
+      <div class="chips">${CATEGORIAS.map((c) => `<button class="chip" aria-pressed="${E.cat === c}" data-cat="${c}">${c}</button>`).join('')}<button class="chip" data-aviso="Aquí cobras un monto sin elegir producto">Monto rápido</button></div>
+      <div class="rejilla">${fichas}</div></div>
+    <div class="cobro">${E.detalle && n ? `<div class="detalle"><div class="tarjeta sep" style="padding:2px 14px">${lineasTicket()}</div>${chipsMetodo()}
+        <div class="chips"><button class="chip" data-aviso="Aquí pones un descuento">Descuento</button><button class="chip" data-aviso="Aquí aplicas el precio de mayoreo">Mayoreo</button><button class="chip" data-aviso="Aquí divides el pago">Dividir pago</button><button class="chip" data-aviso="Aquí cambias la fecha">Hoy</button></div></div>` : ''}
+      <div class="linea"><button class="enlace" data-detalle style="padding-left:0" ${n ? '' : 'disabled'}>${n ? n + (n === 1 ? ' artículo' : ' artículos') + (E.detalle ? ' · ocultar' : ' · ver y cambiar') : 'Toca un producto para agregarlo'}</button>
+        <span class="chico">${n ? esc(E.metodo) : ''}</span></div>
+      <button class="btn primario ancho" data-cobrar ${n ? '' : 'disabled'} style="justify-content:space-between;padding-inline:22px"><span>Cobrar</span><span>${pesos(total())}</span></button></div>`;
+}
+document.addEventListener('click', (e) => {
+  if (e.target.closest('[data-menos]')) return;
+  const f = e.target.closest('[data-suma]'); if (f) mover(f.dataset.suma, 1);
+  if (e.target.closest('[data-detalle]')) { E.detalle = !E.detalle; pintar(); }
+});
+document.addEventListener('keydown', (e) => { const f = e.target.closest && e.target.closest('[data-suma]'); if (f && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); mover(f.dataset.suma, 1); } });
+function pintar() {
+  $('#vista').innerHTML = { hoy: vistaHoy, catalogo: vistaCatalogo, clientes: vistaClientes, numeros: vistaNumeros, mas: () => vistaMas(GRUPOS_MAS) }[E.tab]();
+  $('#pie').innerHTML = `<button class="btn primario flotante" data-abrir="venta">${ico('mas', 20)} Vender</button>`;
+  $('#barra').innerHTML = NAV.map(([id, t, i]) => `<button data-ir="${id}" aria-current="${E.tab === id ? 'page' : 'false'}">${ico(i)}${t}</button>`).join('');
+  const h = $('.hoja'), pos = $('.hoja .cont') ? $('.hoja .cont').scrollTop : 0;
+  h.innerHTML = E.hoja === 'venta' ? hojaVenta() : E.hoja === 'listo' ? hojaListo() : h.innerHTML;
+  if (E.hoja === 'venta' && $('.hoja .cont')) $('.hoja .cont').scrollTop = pos;
+  h.classList.toggle('abierta', !!E.hoja); $('.velo').classList.toggle('abierta', !!E.hoja);
+}
+pintar();
+</script>
+</body>
+</html>

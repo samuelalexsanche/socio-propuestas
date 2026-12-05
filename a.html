@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Socio · Propuesta A · Mostrador</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+/* A · Mostrador: la app abre en Vender. Lista compacta, ticket siempre a la vista. */
+.barra .vender { flex: 1.25; color: var(--green-ink); }
+.barra .vender span { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 100%; height: 100%; border-radius: 16px; background: linear-gradient(180deg, var(--green-2), var(--green)); font-size: 12px; }
+.barra .vender[aria-current="page"] { color: var(--green-ink); }
+.busca { position: relative; }
+.busca .campo { padding-left: 46px; padding-right: 98px; }
+.busca > svg { position: absolute; left: 15px; top: 14px; color: var(--muted); }
+.busca .atajos { position: absolute; right: 5px; top: 5px; display: flex; gap: 2px; }
+.busca .atajos button { width: 44px; height: 40px; border-radius: 12px; color: var(--green); display: grid; place-items: center; }
+.busca .atajos button:active { background: var(--chip); }
+.prod { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 8px 2px; min-height: 60px; }
+.prod .ico { width: 44px; height: 44px; font-weight: 700; }
+.prod.agotado { opacity: .5; }
+.prod .sumar { width: 44px; height: 44px; border-radius: 999px; background: var(--menta); color: var(--menta-ink); display: grid; place-items: center; transition: transform .14s var(--ease); }
+.prod .sumar:active { transform: scale(.9); }
+.pie { flex-shrink: 0; padding: 8px 12px; background: var(--bg); border-top: 1px solid var(--line); display: flex; gap: 10px; align-items: stretch; }
+.pie .resumen { flex: 1; text-align: left; background: var(--card); border-radius: 18px; padding: 8px 14px; box-shadow: var(--s-tile); display: flex; flex-direction: column; justify-content: center; }
+.pie .resumen b { font-size: 19px; letter-spacing: -.3px; }
+.pie .btn { min-width: 128px; }
+.fuerte { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.fuerte > div { border-radius: 18px; padding: 12px 14px; }
+</style>
+</head>
+<body>
+<a class="volver" href="index.html">← Propuestas</a>
+<div class="cel">
+  <div class="aviso" role="status" aria-live="polite"></div>
+  <main class="vista" id="vista"></main>
+  <div id="pie"></div>
+  <nav class="barra" id="barra" aria-label="Secciones"></nav>
+  <div class="velo"></div>
+  <section class="hoja" role="dialog" aria-modal="true" aria-label="Ticket"></section>
+</div>
+<script src="motor.js"></script>
+<script>
+E.tab = 'vender';
+const NAV = [['hoy', 'Hoy', 'casa'], ['catalogo', 'Catálogo', 'etiqueta'], ['vender', 'Vender', 'mas'], ['clientes', 'Clientes', 'personas'], ['mas', 'Más', 'puntos']];
+
+function vistaVender() {
+  const filas = filtrados().map((p) => {
+    const q = E.carro[p.id] || 0, sin = p.q === 0;
+    return `<div class="prod${sin ? ' agotado' : ''}"><span class="ico ${p.tono}">${esc(p.n[0])}</span>
+      <span class="cuerpo" style="flex:1;min-width:0"><b style="display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.n)}</b>
+      <span class="chico">${pesos(p.p)} · ${p.q === null ? 'Servicio' : sin ? 'Agotado' : 'Quedan ' + p.q}</span></span>
+      ${sin ? '' : q ? `<span class="paso"><button data-menos="${p.id}" aria-label="Quitar uno de ${esc(p.n)}">−</button><span>${q}</span><button data-mas="${p.id}" aria-label="Agregar uno de ${esc(p.n)}">+</button></span>`
+        : `<button class="sumar" data-mas="${p.id}" aria-label="Agregar ${esc(p.n)}">${ico('mas', 20)}</button>`}</div>`;
+  }).join('');
+  return `<div class="busca">${ico('buscar', 20)}<input class="campo" type="search" placeholder="Buscar producto…" aria-label="Buscar producto" value="${esc(E.busca)}" data-busca>
+      <span class="atajos"><button aria-label="Dictar la venta" data-aviso="Aquí dictas: «dos playeras y unos aretes, en efectivo»">${ico('micro')}</button>
+      <button aria-label="Pegar un pedido de WhatsApp" data-aviso="Aquí pegas el pedido que te llegó por WhatsApp">${ico('nota')}</button></span></div>
+    <div class="chips">${CATEGORIAS.map((c) => `<button class="chip" aria-pressed="${E.cat === c}" data-cat="${c}">${c}</button>`).join('')}
+      <button class="chip" data-aviso="Aquí cobras un monto sin elegir producto">Monto rápido</button></div>
+    <div class="tarjeta sep" style="padding:4px 12px">${filas || '<p class="chico" style="padding:18px 4px">Nada con ese nombre. Prueba con otra palabra o agrega el producto.</p>'}</div>`;
+}
+function vistaHoy() {
+  return `<p class="chico">Sábado, 5 de diciembre</p><h1 class="t1">Hoy</h1>
+    <div class="tarjeta"><p class="chico" style="font-weight:600">Vendido hoy</p><p class="num" style="margin:4px 0">${pesos(E.vendido)}</p><p class="chico">${E.ventas} ventas</p>
+      <div class="fuerte" style="margin-top:12px"><div style="background:var(--durazno);color:var(--durazno-ink)"><p style="font-weight:600;font-size:13.5px">Te deben</p><b style="font-size:21px">$3,600</b></div>
+      <div style="background:var(--menta);color:var(--menta-ink)"><p style="font-weight:600;font-size:13.5px">Ganancia, 30 días</p><b style="font-size:21px">$32,330</b></div></div></div>
+    <div class="tarjeta"><h2 class="t2">Para hoy</h2><div class="lista sep" style="margin-top:4px">${PENDIENTES.map((x) => `<button class="fila" data-aviso="${esc(x.a)}"><span class="ico ${x.t}">${ico(x.i, 20)}</span><span class="cuerpo"><b>${esc(x.a)}</b><span class="chico">${esc(x.b)}</span></span>${ico('flecha', 18)}</button>`).join('')}</div></div>
+    <button class="btn plano ancho" data-aviso="Aquí están tus números: ventas por día, lo más vendido y tu ganancia">${ico('barras', 18)} Ver mis números</button>`;
+}
+function hojaTicket() {
+  return `<div class="asa"></div><div class="cab"><h2 class="t2">Ticket</h2><span><button class="enlace" data-vaciar>Vaciar</button><button class="enlace" data-cerrar>Cerrar</button></span></div>
+    <div class="cont"><div class="tarjeta sep" style="padding:4px 14px">${lineasTicket() || '<p class="chico" style="padding:14px 0">Todavía no agregas nada.</p>'}</div>
+    ${chipsMetodo()}
+    <div class="chips"><button class="chip" data-aviso="Aquí pones un descuento en pesos o en porcentaje">Descuento</button><button class="chip" data-aviso="Aquí aplicas el precio de mayoreo a esta venta">Mayoreo</button>
+      <button class="chip" data-aviso="Aquí divides el pago entre dos formas">Dividir pago</button><button class="chip" data-aviso="Aquí cambias la fecha de la venta">Hoy</button></div>
+    <button class="btn primario ancho" data-cobrar ${piezas() ? '' : 'disabled'}>Cobrar ${pesos(total())}</button></div>`;
+}
+function pintar() {
+  const v = { vender: vistaVender, hoy: vistaHoy, catalogo: vistaCatalogo, clientes: vistaClientes, mas: () => vistaMas(GRUPOS_MAS) }[E.tab]();
+  $('#vista').innerHTML = v;
+  const n = piezas();
+  $('#pie').innerHTML = E.tab === 'vender' ? `<div class="pie"><button class="resumen" data-abrir="ticket" aria-label="Ver el ticket"><span class="chico">${n ? n + (n === 1 ? ' artículo' : ' artículos') + ' · ver ticket' : 'Toca + para agregar'}</span><b>${pesos(total())}</b></button>
+    <button class="btn primario" data-abrir="ticket" ${n ? '' : 'disabled'}>Cobrar</button></div>` : '';
+  $('#barra').innerHTML = NAV.map(([id, t, i]) => id === 'vender'
+    ? `<button class="vender" data-ir="vender" aria-current="${E.tab === id ? 'page' : 'false'}"><span>${ico(i, 22)}${t}</span></button>`
+    : `<button data-ir="${id}" aria-current="${E.tab === id ? 'page' : 'false'}">${ico(i)}${t}</button>`).join('');
+  const h = $('.hoja'); h.innerHTML = E.hoja === 'ticket' ? hojaTicket() : E.hoja === 'listo' ? hojaListo() : h.innerHTML;
+  h.classList.toggle('abierta', !!E.hoja); $('.velo').classList.toggle('abierta', !!E.hoja);
+}
+pintar();
+</script>
+</body>
+</html>

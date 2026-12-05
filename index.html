@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Socio · Propuestas de interfaz</title>
+<link rel="icon" href="icono.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+html { background: var(--bg); }
+body { padding: 0; }
+.pagina { max-width: 900px; margin: 0 auto; padding: 28px 18px 60px; }
+.pagina > * + * { margin-top: 22px; }
+h1 { font-size: clamp(30px, 6vw, 46px); letter-spacing: -1.3px; line-height: 1.04; text-wrap: balance; }
+h2 { font-size: 22px; letter-spacing: -.4px; margin-top: 38px; }
+p { line-height: 1.5; max-width: 68ch; }
+.marca { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+.marca img { border-radius: 10px; }
+.hallazgo { display: grid; grid-template-columns: 34px 1fr; gap: 4px 12px; padding: 14px 0; }
+.hallazgo .n { width: 34px; height: 34px; border-radius: 999px; background: var(--durazno); color: var(--durazno-ink); font-weight: 700; display: grid; place-items: center; grid-row: span 2; }
+.hallazgo b { font-size: 16.5px; }
+.hallazgo span { color: var(--muted); line-height: 1.45; }
+.props { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.prop { display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: inherit; transition: transform .18s var(--ease); }
+.prop:active { transform: scale(.985); }
+.prop h3 { font-size: 21px; letter-spacing: -.4px; }
+.prop ul { margin: 0; padding-left: 18px; color: var(--muted); line-height: 1.45; font-size: 14.5px; }
+.prop .ir { margin-top: auto; font-weight: 700; color: var(--green); padding-top: 8px; }
+/* miniatura de cada estilo: su barra de abajo, que es donde más se nota la diferencia */
+.mini-barra { height: 74px; border-radius: 16px; position: relative; overflow: hidden; display: grid; place-items: end center; padding: 0 12px 10px; }
+.mini-barra i { display: block; }
+.mb-min { background: #FAFBFA; box-shadow: inset 0 0 0 1px var(--line); }
+.mb-min i { width: 100%; height: 30px; border-top: 1px solid rgba(27,31,29,.14); background: linear-gradient(#1B1F1D, #1B1F1D) 12% 0 / 22px 2px no-repeat; }
+.mb-gla { background: radial-gradient(70% 90% at 10% 0%, #DDF1E6, transparent 70%), radial-gradient(60% 90% at 100% 30%, #FCE6D8, transparent 70%), #ECEFEC; }
+.mb-gla i { width: 74%; height: 38px; margin-right: auto; border-radius: 99px; background: rgba(255,255,255,.6); box-shadow: inset 0 1px 0 #fff, 0 8px 18px -10px rgba(18,44,32,.4); }
+.mb-gla::after { content: ''; position: absolute; right: 12px; bottom: 10px; width: 38px; height: 38px; border-radius: 99px; background: #0B7A54; box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 8px 16px -8px #0B7A54; }
+.mb-tac { background: #ECEFEC; }
+.mb-tac i { width: 100%; height: 30px; background: #fff; border-radius: 10px 10px 0 0; }
+.mb-tac::after { content: ''; position: absolute; left: 50%; bottom: 20px; width: 40px; height: 40px; margin-left: -20px; border-radius: 99px; background: #0B7A54; box-shadow: 0 4px 0 #075C3F; }
+@media (prefers-color-scheme: dark) { .mb-min { background: #0E1110; } .mb-min i { border-top-color: rgba(255,255,255,.14); background-image: linear-gradient(#ECF0EE, #ECF0EE); } .mb-gla { background: radial-gradient(70% 90% at 10% 0%, #183A2C, transparent 70%), radial-gradient(60% 90% at 100% 30%, #43281A, transparent 70%), #111513; } .mb-gla i { background: rgba(60,70,65,.6); box-shadow: inset 0 1px 0 rgba(255,255,255,.2); } .mb-tac { background: #111513; } .mb-tac i { background: #1B201E; } }
+.gestos { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 0 26px; padding: 6px 18px; }
+.gestos div { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.gestos b { display: block; } .gestos span { color: var(--muted); font-size: 14.5px; line-height: 1.4; }
+table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 700; }
+td.s { color: var(--menta-ink); font-weight: 700; } td.m { color: var(--muted); }
+.tabla { overflow-x: auto; }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <div class="marca"><img src="icono.png" width="36" height="36" alt="">Socio</div>
+  <h1>Tres formas de que Socio se sienta al usarla</h1>
+  <p>Son la app completa, para tocar: Hoy, Vender, Catálogo, Clientes, Agenda, Números, Gastos, Historial, Equipo y Matteo. Las tres tienen las mismas pantallas, los mismos colores y la misma letra de la app actual; cambia dónde vive cada cosa, cómo se ve y, sobre todo, cómo se mueve y cómo responde al dedo. Son prototipos: no cambian la app y lo que anotes se borra al recargar.</p>
+  <p class="chico">Se sienten mejor en el celular que en la computadora: abre este mismo enlace desde tu teléfono.</p>
+
+  <div class="props">
+    <a class="tarjeta prop" href="minimal.html"><div class="mini-barra mb-min"><i></i></div><h3>Minimalista</h3><p class="chico">Menos cosas en pantalla. Letra, aire y una línea.</p>
+      <ul><li>Sin tarjetas ni sombras; el verde solo está en lo que cobra</li><li>Vender es una lista delgada: caben 9 productos con el total a la vista</li><li>Barra de solo palabras con una raya que se desliza</li><li>Movimiento corto y callado, nada rebota</li></ul><span class="ir">Probar Minimalista</span></a>
+    <a class="tarjeta prop" href="glass.html"><div class="mini-barra mb-gla"><i></i></div><h3>Liquid Glass</h3><p class="chico">Como iOS 26: los controles son de vidrio y flotan sobre el contenido.</p>
+      <ul><li>Barra en cápsula flotante y el botón de Vender aparte, siempre a la mano</li><li>El contenido pasa por debajo del vidrio y se difumina en las orillas</li><li>El ticket y las hojas flotan separados de la orilla</li><li>Todo con resorte: el vidrio se estira al cambiar de pestaña y se enciende donde tocas</li></ul><span class="ir">Probar Liquid Glass</span></a>
+    <a class="tarjeta prop" href="tactil.html"><div class="mini-barra mb-tac"><i></i></div><h3>Táctil</h3><p class="chico">Todo tiene grosor y se hunde al tocarlo. Abre directo en Vender.</p>
+      <ul><li>Productos en cuadrícula; la cantidad se ajusta encima de la foto</li><li>Botones y teclas con orilla, que se oprimen de verdad</li><li>Lo que agregas vuela al total; al cobrar, el sello rebota y sale el ticket</li><li>Vender es el botón grande del centro</li></ul><span class="ir">Probar Táctil</span></a>
+  </div>
+
+  <h2>Qué tocar para notar la diferencia</h2>
+  <div class="tarjeta gestos">
+    <div><b>Cambia de pestaña</b><span>Mira cómo viaja el indicador y cómo entra la pantalla.</span></div>
+    <div><b>Agrega productos en Vender</b><span>El total cuenta hacia arriba. Luego jala la rayita del ticket hacia arriba, o tócalo.</span></div>
+    <div><b>Cobra una venta</b><span>Sale el ticket. Jala la hoja hacia abajo para cerrarla.</span></div>
+    <div><b>Abre un producto o un cliente</b><span>Su foto o su inicial viaja de la lista a la ficha, y regresa.</span></div>
+    <div><b>Desliza un cliente a la izquierda</b><span>Aparece «Abono» sin entrar a su ficha. En Historial, «Borrar» con deshacer.</span></div>
+    <div><b>Marca un pendiente en Hoy</b><span>La palomita se dibuja y el renglón se tacha.</span></div>
+    <div><b>Pasa el dedo por la gráfica</b><span>En Números, el día cambia mientras arrastras.</span></div>
+    <div><b>Pregúntale a Matteo</b><span>El botón de la chispa, arriba a la derecha.</span></div>
+  </div>
+  <p class="chico">Lo que sí funciona en los prototipos: vender y cobrar (baja la existencia y suma al día), vender a crédito, abonos y deudas, gastos, citas, agregar un producto, marcar pendientes, borrar del historial. Lo demás (descuento, mayoreo, impresora, fotos reales) solo avisa qué iría ahí. Las fotos de producto son una letra sobre color.</p>
+
+  <h2>De dónde sale esto: lo que encontré en la app actual</h2>
+  <div class="tarjeta sep" style="padding:4px 18px">
+    <div class="hallazgo"><span class="n">1</span><b>Al vender, solo cabe una fila completa de productos</b><span>Con un artículo en la venta, el título, las pestañas, los dos enlaces y el buscador arriba, más el conteo, el mayoreo con su explicación, la fecha, el pago, el descuento y el botón abajo, ocupan cerca de 7 de cada 10 partes de la pantalla.</span></div>
+    <div class="hallazgo"><span class="n">2</span><b>El ticket no se ve</b><span>Solo dice «1 artículo». Para revisar qué llevas hay que recorrer la cuadrícula buscando las tarjetas marcadas.</span></div>
+    <div class="hallazgo"><span class="n">3</span><b>El catálogo está escondido en «Más»</b><span>En el celular es el quinto renglón de «Más». En la barra de abajo están Agenda y Métricas, que se usan menos que los productos.</span></div>
+    <div class="hallazgo"><span class="n">4</span><b>«Más» mide cuatro pantallas</b><span>Diecisiete renglones seguidos, sin grupos. Para corregir o borrar una venta hay que bajar más de dos pantallas.</span></div>
+    <div class="hallazgo"><span class="n">5</span><b>Anotar un gasto obliga a entrar a «Más»</b><span>Es algo de todos los días y desde Hoy no hay cómo.</span></div>
+    <div class="hallazgo"><span class="n">6</span><b>No se puede anotar una deuda que ya existía</b><span>Solo naciendo de una venta a crédito. Una clienta lo preguntó tal cual: «¿cómo agrego el monto del adeudo?».</span></div>
+    <div class="hallazgo"><span class="n">7</span><b>Instalarla como app también está en «Más»</b><span>Sexto renglón. Un cliente escribió que Chrome no le daba la opción.</span></div>
+  </div>
+  <p class="chico">Las tres propuestas de arriba ya traen resueltos los siete puntos: el ticket siempre a la vista, Catálogo en la barra, «Más» en tres grupos, Gasto, Abono y Cita desde Hoy, y «Anotar deuda» en la ficha del cliente.</p>
+
+  <h2>Primera ronda: solo el recorrido de la venta</h2>
+  <p class="chico">Las que viste antes. Sirven para comparar el acomodo, no el acabado.</p>
+  <div class="props">
+    <a class="tarjeta prop" href="a.html"><h3>A · Mostrador</h3><p class="chico">La app abre directo en Vender.</p><span class="ir">Probar A</span></a>
+    <a class="tarjeta prop" href="b.html"><h3>B · La de hoy, afinada</h3><p class="chico">Misma estructura; se quita lo que estorba.</p><span class="ir">Probar B</span></a>
+    <a class="tarjeta prop" href="c.html"><h3>C · La libreta</h3><p class="chico">El día es una hoja donde se anota todo.</p><span class="ir">Probar C</span></a>
+  </div>
+</div>
+</body>
+</html>

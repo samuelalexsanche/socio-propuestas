@@ -1,0 +1,120 @@
+/* Liquid Glass · como iOS 26. El vidrio es solo para lo que se toca y lo que navega (barra, botones, buscador,
+   ticket, hojas); el contenido va debajo, liso, y se ve pasar a través. Todo flota, tiene esquinas concéntricas
+   y se mueve con resorte: el vidrio se estira al cambiar de pestaña y se enciende donde cae el dedo. */
+:root {
+  --pad: 16px; --radio: 26px; --dur: .44s;
+  --vidrio: color-mix(in srgb, #fff 56%, transparent); --vidrio-fuerte: color-mix(in srgb, #F6F8F6 90%, transparent); --vidrio-tinta: color-mix(in srgb, #1B1F1D 80%, transparent);
+  --brillo: inset 0 1px 0 rgba(255,255,255,.95), inset 0 0 0 1px rgba(255,255,255,.42), inset 0 -1px 0 rgba(255,255,255,.2);
+  --sombra: 0 12px 32px -14px rgba(18,44,32,.34), 0 2px 8px -3px rgba(18,44,32,.12);
+  --desenfoque: blur(20px) saturate(190%); --desenfoque-chico: blur(12px) saturate(180%);
+  --liso: color-mix(in srgb, var(--sup) 74%, transparent); --luz: rgba(255,255,255,.6);
+}
+@media (prefers-color-scheme: dark) { :root {
+  --vidrio: color-mix(in srgb, #2B322F 52%, transparent); --vidrio-fuerte: color-mix(in srgb, #1B201E 90%, transparent); --vidrio-tinta: color-mix(in srgb, #ECF0EE 86%, transparent);
+  --brillo: inset 0 1px 0 rgba(255,255,255,.22), inset 0 0 0 1px rgba(255,255,255,.09), inset 0 -1px 0 rgba(255,255,255,.04);
+  --sombra: 0 14px 34px -14px rgba(0,0,0,.7), 0 2px 8px -3px rgba(0,0,0,.4); --liso: color-mix(in srgb, var(--sup) 78%, transparent); --luz: rgba(255,255,255,.2); } }
+
+/* el fondo: una luz suave con los tonos de Socio, quieta, para que el vidrio tenga qué dejar pasar */
+.cel { background:
+  radial-gradient(72% 36% at 8% 2%, color-mix(in srgb, var(--menta) 92%, transparent), transparent 72%),
+  radial-gradient(64% 32% at 100% 20%, color-mix(in srgb, var(--durazno) 78%, transparent), transparent 70%),
+  radial-gradient(90% 40% at 70% 104%, color-mix(in srgb, var(--cielo) 80%, transparent), transparent 70%), var(--fondo); }
+/* la orilla de abajo: lo que pasa por debajo de la barra se va difuminando, no se corta */
+.cel::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 118px; z-index: 4; pointer-events: none; background: linear-gradient(transparent, color-mix(in srgb, var(--fondo) 72%, transparent)); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); -webkit-mask-image: linear-gradient(transparent, #000 55%); mask-image: linear-gradient(transparent, #000 55%); transition: opacity .3s; }
+.cel[data-nivel="dentro"]::after { opacity: 0; }
+
+.pant { --pie: 116px; gap: 12px; }
+.pant[data-nivel="dentro"] { --pie: 30px; } .pant[data-vista="vender"] { --pie: 12px; }
+.cel.conHoja .pant { transform: scale(.965) translateY(6px); border-radius: 30px; filter: saturate(.85) brightness(.97); }
+
+/* el material */
+#barra, .redondo, .busca, .chip, .atajo, .paso, .cajon, #hoja, .btn.plano, .btn.suave, .dia { background: var(--vidrio); -webkit-backdrop-filter: var(--desenfoque-chico); backdrop-filter: var(--desenfoque-chico); box-shadow: var(--brillo), 0 2px 8px -4px rgba(18,44,32,.16); }
+#barra, .cajon, #hoja { -webkit-backdrop-filter: var(--desenfoque); backdrop-filter: var(--desenfoque); box-shadow: var(--brillo), var(--sombra); }
+/* la luz sigue al dedo */
+.btn, .chip, .atajo, .redondo, .vender-flota, .teclas button, .dia { overflow: hidden; }
+.btn::after, .chip::after, .atajo::after, .redondo::after, .vender-flota::after, .teclas button::after, .dia::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .6s;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), var(--luz), transparent 62%); }
+.btn:active::after, .chip:active::after, .atajo:active::after, .redondo:active::after, .vender-flota:active::after, .teclas button:active::after, .dia:active::after { opacity: 1; transition-duration: .04s; }
+
+/* cabecera: título grande que se va con el contenido; en las pantallas de adentro, botones que flotan */
+.cab h1 { font-size: 34px; letter-spacing: -1px; }
+.cab.chica { position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: 44px 1fr 44px; padding: calc(8px + env(safe-area-inset-top, 0px)) 0 6px; margin-bottom: -4px; }
+.cab.chica .tit { text-align: center; } .cab.chica h1 { font-size: 17px; letter-spacing: -.2px; } .cab.chica .sobre { font-size: 11.5px; line-height: 1.1; }
+.cab.chica::before, .pegado::before { content: ''; position: absolute; inset: 0 calc(var(--pad) * -1) -16px; z-index: -1; pointer-events: none; background: linear-gradient(color-mix(in srgb, var(--fondo) 80%, transparent) 45%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
+.redondo { transition: transform .4s var(--resorte); } .redondo:active { transform: scale(1.12); }
+.redondo.lleno { background: color-mix(in srgb, var(--verde) 88%, transparent); color: var(--sobre-verde); }
+
+/* contenido: liso, en grupos de esquinas amplias */
+.bloque { background: var(--liso); border-radius: var(--radio); padding: 16px 16px 10px; }
+.bloque.heroe-dia { background: none; padding: 2px 4px 0; gap: 6px; }
+.bloque.heroe-dia .grande { font-size: 56px; letter-spacing: -2.4px; }
+.bloque.plano { padding-bottom: 16px; }
+.bloque.durazno { background: color-mix(in srgb, var(--durazno) 78%, transparent); }
+.lista > * + * { border-top: 1px solid var(--linea); }
+button.fila:active { opacity: .55; }
+.bloque:has(.desliza) { background: var(--sup); padding-right: 0; } .desliza .fila { --fila: var(--sup); padding-right: 16px; }
+.mini { border-radius: 20px; padding: 13px 15px; } .barritas { height: 46px; } .barritas i { border-radius: 4px 4px 2px 2px; background: color-mix(in srgb, var(--verde) 18%, transparent); }
+.atajo { min-height: 50px; transition: transform .4s var(--resorte); } .atajo:active { transform: scale(1.06); }
+.ficha { padding-top: 14px; }
+
+/* controles */
+.btn { transition: transform .4s var(--resorte), opacity .2s; } .btn:active { transform: scale(1.035); }
+.btn.primario { background: linear-gradient(180deg, color-mix(in srgb, var(--verde2) 92%, transparent), color-mix(in srgb, var(--verde) 94%, transparent)); box-shadow: inset 0 1px 0 rgba(255,255,255,.4), inset 0 0 0 1px rgba(255,255,255,.14), 0 12px 26px -12px color-mix(in srgb, var(--verde) 80%, transparent); }
+.btn.suave { color: var(--menta-t); } .btn.plano { color: var(--tinta); }
+.chip { transition: transform .4s var(--resorte), background .25s, color .25s; } .chip:active { transform: scale(1.07); }
+.chip[aria-pressed="true"], .chip[aria-current="true"] { background: var(--vidrio-tinta); color: var(--fondo); }
+.paso button:active { transform: scale(1.15); }
+.busca { border-radius: 999px; min-height: 48px; } .busca:focus-within { box-shadow: var(--brillo), 0 0 0 2px var(--verde); }
+.pegado { background: none; top: env(safe-area-inset-top, 0px); padding: 8px 0 6px; } .pant[data-vista="vender"] .pegado { top: calc(54px + env(safe-area-inset-top, 0px)); }
+.chips { padding: 3px 2px; margin: 0 -2px; }
+
+/* vender */
+.arts.renglones { background: var(--liso); border-radius: var(--radio); padding: 4px 14px; }
+.art + .art { border-top: 1px solid var(--linea); }
+.art .foto { transition: box-shadow .3s, transform .4s var(--resorte); }
+.art.lleva .foto { box-shadow: 0 0 0 2.5px var(--verde); transform: scale(.94); }
+.art .paso { background: var(--relleno); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.cajon { bottom: -2px; margin: auto -6px -2px; border: 0; border-radius: 32px; padding: 4px 16px 12px; }
+.cajon .dentro .fila { min-height: 52px; }
+.cuenta .tot { font-size: 26px; }
+
+.dia { position: relative; border-radius: 18px; transition: transform .4s var(--resorte), background .25s, color .25s; } .dia:active { transform: scale(1.08); }
+.dia[aria-pressed="true"] { background: var(--vidrio-tinta); color: var(--fondo); }
+.col i { border-radius: 99px; }
+
+/* la barra: una cápsula que flota, y aparte el botón de vender */
+#barra { position: absolute; left: 14px; right: 90px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); height: 64px; padding: 4px; border: 0; border-radius: 999px; z-index: 6; transform-origin: 0 100%; transition: transform .5s var(--resorte), opacity .25s; }
+#barra.oculta { left: 14px; right: 90px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); transform: translateY(130%) scale(.9); }
+#barra button { min-height: 56px; font-size: 10.5px; gap: 2px; } #barra button:active { transform: scale(1.1); }
+#barra button[aria-current="page"] { color: var(--verde); }
+.lente { left: 4px; top: 4px; height: 56px; width: calc((100% - 8px) / var(--n)); transition: transform .55s var(--resorte); }
+.lente i { height: 100%; border-radius: 999px; background: color-mix(in srgb, var(--tinta) 8%, transparent); box-shadow: inset 0 1px 0 var(--luz), inset 0 0 0 1px color-mix(in srgb, var(--luz) 40%, transparent); }
+.lente.corre i { animation: gota .55s var(--curva); }
+@keyframes gota { 30% { transform: scale(1.22, .84); } 62% { transform: scale(.96, 1.04); } }
+.cel.desciende #barra:not(.oculta) { transform: scale(.88) translateY(3px); }
+.vender-flota { right: 14px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); width: 64px; height: 64px; border-radius: 999px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 700; color: var(--sobre-verde);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--verde2) 88%, transparent), color-mix(in srgb, var(--verde) 90%, transparent)); -webkit-backdrop-filter: var(--desenfoque); backdrop-filter: var(--desenfoque);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 0 0 1px rgba(255,255,255,.16), 0 14px 28px -12px color-mix(in srgb, var(--verde) 85%, transparent); transition: transform .5s var(--resorte), opacity .25s; }
+.vender-flota:active { transform: scale(1.12); }
+#extra.oculta .vender-flota { transform: scale(.3) translateY(30px); opacity: 0; pointer-events: none; }
+
+/* hojas: flotan separadas de la orilla, con la misma curva que la pantalla */
+#velo { background: rgba(10,20,15,.2); }
+#hoja { left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); max-height: 88%; border-radius: 38px; padding-bottom: 6px; background: var(--vidrio-fuerte); transform: translateY(calc(100% + 30px)); transition: transform .6s var(--resorte); }
+#hoja::after { display: none; }
+#hoja[data-tipo="matteo"] { height: 82%; }
+.teclas button { position: relative; border-radius: 999px; min-height: 60px; background: color-mix(in srgb, var(--sup) 62%, transparent); box-shadow: var(--brillo); transition: transform .35s var(--resorte); } .teclas button:active { transform: scale(1.08); background: color-mix(in srgb, var(--sup) 62%, transparent); }
+.campo input, .escribe input { background: color-mix(in srgb, var(--sup) 62%, transparent); box-shadow: var(--brillo); border-radius: 999px; padding-left: 20px; }
+.papel { border-radius: 22px; } .linea { border-top-style: solid; }
+.msg.m { background: color-mix(in srgb, var(--sup) 70%, transparent); }
+#aviso { border-radius: 999px; padding: 12px 20px; background: var(--vidrio-tinta); -webkit-backdrop-filter: var(--desenfoque-chico); backdrop-filter: var(--desenfoque-chico); box-shadow: 0 12px 30px -14px rgba(0,0,0,.5); transition: transform .6s var(--resorte); }
+
+/* pasar de una pantalla a otra: la que se va se hunde y se empaña; la nueva llega con resorte */
+.fantasma[class*="sale-"] { animation: gSale .3s var(--curva) both; }
+.pant[class*="entra-"] { animation: gEntraD .52s var(--resorte) both; }
+.pant.entra-izq, .pant.entra-atras { animation-name: gEntraI; } .pant.entra-sube { animation-name: gSube; animation-duration: .6s; } .pant.entra-baja { animation-name: gFondo; }
+.fantasma.sale-baja { animation-name: gBaja; z-index: 2; }
+@keyframes gSale { to { opacity: 0; transform: scale(.965); filter: blur(5px); } }
+@keyframes gEntraD { from { opacity: 0; transform: translateX(30px) scale(.985); } } @keyframes gEntraI { from { opacity: 0; transform: translateX(-30px) scale(.985); } }
+@keyframes gSube { from { opacity: 0; transform: translateY(70px) scale(.94); } } @keyframes gFondo { from { opacity: 0; transform: scale(.965); } }
+@keyframes gBaja { to { opacity: 0; transform: translateY(70px) scale(.94); } }

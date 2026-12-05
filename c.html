@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Socio · Propuesta C · La libreta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+/* C · La libreta: el día es una hoja donde se va anotando todo, como ya lo hacen en papel. */
+.hojaDia { background: var(--card); border-radius: 6px 22px 22px 6px; box-shadow: var(--s-card); padding: 6px 14px 14px 26px; position: relative;
+  background-image: repeating-linear-gradient(to bottom, transparent 0 51px, var(--line) 51px 52px); background-position: 0 38px; }
+.hojaDia::before { content: ''; position: absolute; left: 16px; top: 0; bottom: 0; width: 2px; background: var(--durazno); }
+.renglon { display: flex; align-items: center; gap: 10px; min-height: 52px; width: 100%; text-align: left; }
+.renglon .hora { width: 42px; color: var(--muted); font-size: 13px; flex-shrink: 0; }
+.renglon .que { flex: 1; min-width: 0; }
+.renglon .que b { font-weight: 600; font-size: 14.5px; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.renglon .tipo { font-size: 12px; font-weight: 700; color: var(--menta-ink); }
+.renglon .tipo.Gasto { color: var(--durazno-ink); } .renglon .tipo.Abono { color: var(--cielo-ink); } .renglon .tipo.Nota { color: var(--muted); }
+.renglon .monto { font-weight: 700; white-space: nowrap; }
+.renglon .monto.menos { color: var(--loss); }
+.suma { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 0 2px; border-top: 3px double var(--ink); margin-top: 2px; }
+.pendientes { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; padding: 2px 0 4px; }
+.pendientes::-webkit-scrollbar { display: none; }
+.papelito { flex: 0 0 200px; text-align: left; border-radius: 4px 16px 16px 16px; padding: 12px 14px; min-height: 84px; transition: transform .16s var(--ease); }
+.papelito:active { transform: scale(.97); }
+.papelito b { display: block; font-size: 14.5px; line-height: 1.25; }
+.anotar { flex-shrink: 0; background: var(--bg); border-top: 1px solid var(--line); padding: 8px 12px; }
+.anotar form { display: flex; gap: 8px; margin-top: 8px; }
+.anotar .campo { flex: 1; min-width: 0; }
+.anotar form button { width: 50px; border-radius: 16px; background: var(--green); color: var(--green-ink); display: grid; place-items: center; flex-shrink: 0; }
+.prod { display: flex; align-items: center; gap: 12px; padding: 8px 2px; min-height: 58px; }
+.prod.agotado { opacity: .5; }
+.prod .sumar { width: 44px; height: 44px; border-radius: 999px; background: var(--menta); color: var(--menta-ink); display: grid; place-items: center; }
+.nota { background: var(--card); border-radius: 6px 18px 18px 6px; padding: 4px 14px 10px 24px; position: relative; box-shadow: var(--s-tile); }
+.nota::before { content: ''; position: absolute; left: 14px; top: 0; bottom: 0; width: 2px; background: var(--durazno); }
+</style>
+</head>
+<body>
+<a class="volver" href="index.html">← Propuestas</a>
+<div class="cel">
+  <div class="aviso" role="status" aria-live="polite"></div>
+  <main class="vista" id="vista"></main>
+  <div id="pie"></div>
+  <nav class="barra" id="barra" aria-label="Secciones"></nav>
+  <div class="velo"></div>
+  <section class="hoja" role="dialog" aria-modal="true" aria-label="Anotar una venta" style="height:92%"></section>
+</div>
+<script src="motor.js"></script>
+<script>
+E.tab = 'hoy';
+const NAV = [['hoy', 'Hoy', 'nota'], ['clientes', 'Clientes', 'personas'], ['catalogo', 'Productos', 'etiqueta'], ['numeros', 'Números', 'barras'], ['mas', 'Más', 'puntos']];
+window.otraVenta = () => { E.hoja = 'venta'; };
+
+function vistaHoy() {
+  const gastos = E.notas.filter((x) => x.m < 0).reduce((a, x) => a - x.m, 0);
+  return `<div class="fila"><div class="cuerpo"><p class="chico">Sábado, 5 de diciembre</p><h1 class="t1">Hoy</h1></div><button class="chip" data-ir="numeros" aria-label="Ganancia del mes: $32,330">Mes $32,330</button></div>
+    <div class="pendientes" aria-label="Para hoy">${PENDIENTES.map((x) => `<button class="papelito" style="background:var(--${x.t});color:var(--${x.t}-ink)" data-aviso="${esc(x.a)}"><b>${esc(x.a)}</b><span style="font-size:13px">${esc(x.b)}</span></button>`).join('')}</div>
+    <div class="hojaDia">${E.notas.slice().reverse().map((x) => `<button class="renglon" data-aviso="Aquí se abre el movimiento para corregirlo o borrarlo"><span class="hora">${x.h}</span>
+        <span class="que"><span class="tipo ${x.t}">${x.t}</span><b>${esc(x.d)}</b></span><span class="monto${x.m < 0 ? ' menos' : ''}">${x.m ? (x.m < 0 ? '−' : '') + pesos(Math.abs(x.m)) : ''}</span></button>`).join('')}
+      <div class="suma"><span style="font-weight:600">Llevas hoy</span><b style="font-size:24px;letter-spacing:-.4px">${pesos(E.vendido)}</b></div>
+      <p class="chico">${E.ventas} ventas · gastaste ${pesos(gastos)} · te deben $3,600</p></div>`;
+}
+const vistaNumeros = () => `<h1 class="t1">Números</h1><div class="tarjeta"><p class="chico" style="font-weight:600">Ganancia, 30 días</p><p class="num" style="margin-top:4px">$32,330</p><p class="chico" style="margin-top:4px">Vendiste $86,400 y te costó $54,070</p></div>
+  <div class="tarjeta lista sep" style="padding:4px 14px">${[['Tu estrella: Vestido de lino', '42 vendidos en 30 días', '$10,920'], ['Tu día fuerte es el sábado', 'Vendes $5,034 en promedio', ''], ['Lo que no se mueve: Perfume floral', '48 días sin venderse', '']].map((x) => `<div class="fila"><span class="cuerpo"><b>${x[0]}</b><span class="chico">${x[1]}</span></span><span class="der">${x[2]}</span></div>`).join('')}</div>`;
+
+function hojaVenta() {
+  const n = piezas();
+  const filas = filtrados().map((p) => { const q = E.carro[p.id] || 0, sin = p.q === 0; return `<div class="prod${sin ? ' agotado' : ''}"><span class="ico ${p.tono}" style="font-weight:700">${esc(p.n[0])}</span>
+      <span style="flex:1;min-width:0"><b style="display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.n)}</b><span class="chico">${pesos(p.p)} · ${p.q === null ? 'Servicio' : sin ? 'Agotado' : 'Quedan ' + p.q}</span></span>
+      ${sin ? '' : q ? `<span class="paso"><button data-menos="${p.id}" aria-label="Quitar uno de ${esc(p.n)}">−</button><span>${q}</span><button data-mas="${p.id}" aria-label="Agregar uno de ${esc(p.n)}">+</button></span>` : `<button class="sumar" data-mas="${p.id}" aria-label="Agregar ${esc(p.n)}">${ico('mas', 20)}</button>`}</div>`; }).join('');
+  return `<div class="asa"></div><div class="cab"><button class="enlace" data-cerrar>Cancelar</button><h2 class="t2">Anotar una venta</h2><span style="width:74px"></span></div>
+    <div class="cont" style="flex:1">
+      ${n ? `<div class="nota sep">${lineas().map((l) => `<div class="fila" style="min-height:44px"><span class="cuerpo"><b>${l.q > 1 ? l.q + ' × ' : ''}${esc(l.p.n)}</b></span><span class="der">${pesos(l.p.p * l.q)}</span></div>`).join('')}</div>` : ''}
+      <input class="campo" type="search" placeholder="Buscar producto…" aria-label="Buscar producto" value="${esc(E.busca)}" data-busca>
+      <div class="chips">${CATEGORIAS.map((c) => `<button class="chip" aria-pressed="${E.cat === c}" data-cat="${c}">${c}</button>`).join('')}</div>
+      <div class="tarjeta sep" style="padding:4px 12px">${filas}</div></div>
+    <div style="flex-shrink:0;padding:8px 14px 12px;border-top:1px solid var(--line)">${chipsMetodo()}
+      <button class="btn primario ancho" data-cobrar ${n ? '' : 'disabled'} style="margin-top:8px;justify-content:space-between;padding-inline:22px"><span>${n ? 'Anotar venta' : 'Agrega productos'}</span><span>${pesos(total())}</span></button></div>`;
+}
+document.addEventListener('submit', (e) => {
+  e.preventDefault(); const c = $('#texto'), t = c.value.trim(); if (!t) return;
+  E.notas.push({ h: new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', hour12: false }), t: 'Nota', d: t, m: 0 });
+  pintar(); aviso('En la app, Matteo lo entiende y lo anota como venta, abono o gasto');
+});
+function pintar() {
+  $('#vista').innerHTML = { hoy: vistaHoy, catalogo: vistaCatalogo, clientes: vistaClientes, numeros: vistaNumeros, mas: () => vistaMas(GRUPOS_MAS) }[E.tab]();
+  $('#pie').innerHTML = E.tab === 'hoy' ? `<div class="anotar"><div class="chips"><button class="chip" style="background:var(--menta);color:var(--menta-ink)" data-abrir="venta">${ico('mas', 16)} Venta</button>
+      <button class="chip" data-aviso="Aquí anotas un abono: quién y cuánto">Abono</button><button class="chip" data-aviso="Aquí anotas un gasto">Gasto</button><button class="chip" data-aviso="Aquí agendas una cita">Cita</button></div>
+      <form><input class="campo" id="texto" type="text" placeholder="O escríbelo: «2 playeras a Ana, a crédito»…" aria-label="Anota lo que pasó" autocomplete="off"><button aria-label="Anotar">${ico('bien', 22)}</button></form></div>` : '';
+  $('#barra').innerHTML = NAV.map(([id, t, i]) => `<button data-ir="${id}" aria-current="${E.tab === id ? 'page' : 'false'}">${ico(i)}${t}</button>`).join('');
+  const h = $('.hoja'), pos = $('.hoja .cont') ? $('.hoja .cont').scrollTop : 0;
+  h.innerHTML = E.hoja === 'venta' ? hojaVenta() : E.hoja === 'listo' ? hojaListo() : h.innerHTML;
+  if (E.hoja === 'venta' && $('.hoja .cont')) $('.hoja .cont').scrollTop = pos;
+  h.classList.toggle('abierta', !!E.hoja); $('.velo').classList.toggle('abierta', !!E.hoja);
+}
+pintar();
+</script>
+</body>
+</html>
